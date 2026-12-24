@@ -15,7 +15,7 @@ main:
     conference: "IEEE Robotics and Automation Letters, 2026."
     pdf: https://doi.org/10.1109/LRA.2026.3754607
     bibtex:
-    image: ./assets/img/teaser_example.png
+    image: ./assets/img/sparse_contact.png
     notes:
 
   - title: "An Efficient Initial Pose Estimation via Bayesian Search Space Reduction for Point Cloud-Based 6-D Object Pose Estimation"
