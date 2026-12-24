@@ -271,13 +271,14 @@ MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.",
 
 
 def news_line(p) -> str:
-    try:
-        when = f"{MONTHS[int(p.get('month')) - 1]} {p['year']}"
-    except (TypeError, ValueError, IndexError):
-        when = str(p.get("year") or "")
+    # Dated by the month the paper was found (close to acceptance), not the journal issue date,
+    # which is often months later. Wording matches the hand-written news items.
+    import datetime
+    today = datetime.date.today()
+    when = f"{MONTHS[today.month - 1]} {today.year}"
     link = p.get("link") or p.get("detail") or ""
     venue = f"[{p['venue']}]({link})" if p.get("venue") and link else (p.get("venue") or "a journal")
-    return f'- **[{when}]** Our paper "{p["title"]}" has been published in {venue}.\n'
+    return f'- **[{when}]** Our paper "{p["title"]}" has been accepted to {venue}.\n'
 
 
 CV = ROOT / "cv" / "cv.tex"
@@ -421,7 +422,7 @@ def main():
         "- Check the author list.",
         "- Check the venue badge (`conference_short`); unknown venues are set to `TODO`.",
         "- Add a thumbnail under `assets/img/` and update `image:`; add a `.bib` file if wanted.",
-        *(["- News lines were added to `index.md` using the publication month; change it to the "
+        *(["- News lines were added to `index.md` using the month it was found; change it to the "
            "acceptance month and edit the wording if you like."] if news_added else []),
         *(["- The papers were also added to `cv/cv.tex` (International/Domestic Journal by venue); "
            "check the section and details. The CV PDF is rebuilt automatically after merging."] if cv_added else []),

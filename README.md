@@ -46,7 +46,7 @@ https://shs-vision.github.io 의 소스입니다. Jekyll 테마는 [Minimal Ligh
 - **언제**: 매일 오전 9시경 (Actions 탭 → *Publication sync (ORCID)* → *Run workflow* 로 즉시 실행 가능)
 - **무엇을**: ORCID(`0000-0003-1159-1582`)에 새로 생긴 논문을 찾아 PR을 만듭니다. PR에는 다음이 들어 있습니다.
   - `publications.yml` 맨 위에 초안 항목 (저자는 DOI로 자동 채움, 뱃지는 `TODO`, 썸네일은 예시 이미지)
-  - `index.md` News에 한 줄 (날짜는 출판 월 기준)
+  - `index.md` News에 한 줄 (날짜는 감지한 달 기준)
   - `cv/cv.tex` 의 International Journal 또는 Domestic Journal 맨 위에 한 줄
 - **할 일**: PR의 *Files changed* 에서 `conference_short: "TODO"` 를 뱃지 이름으로 바꾸고, News 날짜를 채택 월로 고친 뒤 Merge.
 - **전제**: ORCID에 논문이 올라와 있어야 합니다. ORCID 설정에서 Crossref 자동 업데이트를 켜 두면 DOI 있는 논문은 자동으로 들어갑니다.
