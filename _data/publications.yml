@@ -6,7 +6,7 @@ main:
     conference: "IEEE Robotics and Automation Letters, 2027."
     pdf: https://doi.org/10.1109/LRA.2026.3764852
     bibtex:
-    image: ./assets/img/teaser_example.png
+    image: ./assets/img/handeye_motion.gif
     notes:
 
   - title: "Sparse-Contact Hypothesis Generation for Tactile 6D Object Pose Estimation Via Correspondence Graph Optimization"
