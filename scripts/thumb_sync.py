@@ -69,7 +69,7 @@ def main(paths):
     lines += [f"- `{img}` → {title}" for img, (title, _, _) in pairs]
     if left_imgs:
         lines += ["", "Not matched to any paper (left unused): " + ", ".join(f"`{i}`" for i in left_imgs)]
-    lines += ["", "Check the pairing in **Files changed**, then merge."]
+    lines += ["", "Published. If a pairing is wrong, fix the `image:` line in `_data/publications.yml`."]
     SUMMARY.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
 

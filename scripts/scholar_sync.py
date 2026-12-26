@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Detect new Google Scholar papers and add draft entries to _data/publications.yml.
 
-Run by .github/workflows/scholar-sync.yml. The workflow turns any changes into a
-Pull Request, so nothing reaches the live site until the owner merges it.
+Run daily by .github/workflows/scholar-sync.yml, which commits any changes straight to main
+(the site updates automatically).
 
 Files:
   _data/publications.yml   site's publication list (new drafts are inserted at the top)
@@ -431,16 +431,16 @@ def main():
     lines += [f"- {p['title']} ({p['venue']}, {p['year']})" for p in new]
     lines += [
         "",
-        "Draft entries were added to the top of `_data/publications.yml`. Before merging:",
+        "Entries were added to the top of `_data/publications.yml` and published. Worth a quick look:",
         "- Check the author list.",
         "- Check the venue badge (`conference_short`); unknown venues are set to `TODO`.",
         "- Add a thumbnail under `assets/img/` and update `image:`; add a `.bib` file if wanted.",
         *(["- News lines were added to `index.md` with a short topic and the month it was found; "
            "adjust the topic or change the month to the acceptance month if needed."] if news_added else []),
         *(["- The papers were also added to `cv/cv.tex` (International/Domestic Journal by venue); "
-           "check the section and details. The CV PDF is rebuilt automatically after merging."] if cv_added else []),
-        "- To skip a paper, delete its entry from `publications.yml` in this PR but keep it in "
-        "`scholar_seen.yml`, then merge — it will not be proposed again.",
+           "check the section and details. The CV PDF is rebuilt automatically."] if cv_added else []),
+        "- To remove a paper, delete its entry from `publications.yml` but keep it in "
+        "`scholar_seen.yml` — it will not be added again.",
     ]
     SUMMARY.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Added {len(new)} draft entr{'y' if len(new) == 1 else 'ies'}.")

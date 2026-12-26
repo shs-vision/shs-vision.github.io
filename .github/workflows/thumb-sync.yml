@@ -8,7 +8,6 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
 
 concurrency:
   group: thumb-sync
@@ -31,19 +30,13 @@ jobs:
           cat new_images.txt
           [ -s new_images.txt ] && xargs -d '\n' python scripts/thumb_sync.py < new_images.txt || true
 
-      - name: Check for changes
-        id: summary
+      - name: Publish changes to the site
         run: |
-          if [ -f .thumb_sync_summary.md ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
-
-      - name: Open Pull Request
-        if: steps.summary.outputs.exists == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: thumb-sync
-          delete-branch: true
-          add-paths: _data/publications.yml
-          commit-message: "Set thumbnails from uploaded images"
-          title: "Set thumbnails from uploaded images"
-          body-path: .thumb_sync_summary.md
-          labels: thumb-sync
+          [ -f .thumb_sync_summary.md ] || { echo "Nothing to attach."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _data/publications.yml
+          git commit -m "Set thumbnails from uploaded images"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          cat .thumb_sync_summary.md >> "$GITHUB_STEP_SUMMARY"

@@ -3,7 +3,7 @@
 https://shs-vision.github.io 의 소스입니다. Jekyll 테마는 [Minimal Light](https://github.com/yaoyao-liu/minimal-light)를 씁니다.
 
 **핵심 원리**: 이 레포의 `main` 브랜치가 바뀌면 GitHub Pages가 1~2분 안에 사이트를 다시 만듭니다.
-자동화는 직접 `main`을 고치지 않고 **Pull Request(PR)** 를 만들기만 합니다. PR을 **Merge**해야 사이트에 반영됩니다.
+자동화(새 논문, 썸네일, CV)는 `main`에 바로 반영되므로 **따로 Merge할 필요가 없습니다.** 잘못 들어간 내용이 있으면 해당 파일을 직접 고치면 됩니다.
 
 ---
 
@@ -44,22 +44,23 @@ https://shs-vision.github.io 의 소스입니다. Jekyll 테마는 [Minimal Ligh
 ## 2. 새 논문 자동 감지 (ORCID 기준)
 
 - **언제**: 매일 오전 9시경 (Actions 탭 → *Publication sync (ORCID)* → *Run workflow* 로 즉시 실행 가능)
-- **무엇을**: ORCID(`0000-0003-1159-1582`)에 새로 생긴 논문을 찾아 PR을 만듭니다. PR에는 다음이 들어 있습니다.
-  - `publications.yml` 맨 위에 초안 항목 (저자는 DOI로 자동 채움, 뱃지는 `TODO`, 썸네일은 예시 이미지)
+- **무엇을**: ORCID(`0000-0003-1159-1582`)에 새로 생긴 논문을 찾아 **바로 사이트에 반영**합니다. 들어가는 내용:
+  - `publications.yml` 맨 위에 항목 (저자는 DOI로 자동 채움, 뱃지는 학회지 이름으로 추정하고 모르면 `TODO`, 썸네일은 예시 이미지)
   - `index.md` News에 한 줄 (제목 앞부분으로 만든 짧은 주제, 날짜는 감지한 달 기준)
   - `cv/cv.tex` 의 International Journal 또는 Domestic Journal 맨 위에 한 줄
-- **할 일**: PR의 *Files changed* 에서 `conference_short: "TODO"` 를 뱃지 이름으로 바꾸고, News 날짜를 채택 월로 고친 뒤 Merge.
+- **할 일**: 반영된 뒤 사이트를 한 번 확인합니다. 뱃지가 `TODO`이거나 News 날짜·주제를 바꾸고 싶으면 해당 파일을 직접 고치면 됩니다. 썸네일은 아래 3번.
 - **전제**: ORCID에 논문이 올라와 있어야 합니다. ORCID 설정에서 Crossref 자동 업데이트를 켜 두면 DOI 있는 논문은 자동으로 들어갑니다.
-- **이미 처리한 논문 목록**: `_data/scholar_seen.yml`. 여기 있는 제목은 다시 제안되지 않습니다. 줄을 지우면 다음 실행 때 다시 제안됩니다.
+- **이미 처리한 논문 목록**: `_data/scholar_seen.yml`. 여기 있는 제목은 다시 추가되지 않습니다. 줄을 지우면 다음 실행 때 다시 추가됩니다. 원치 않는 논문은 `publications.yml`에서만 지우면 됩니다.
 - 기존 항목을 지우거나 고치는 기능은 없습니다. ORCID에 없는 논문도 사이트에 그대로 남습니다.
 - 프리프린트는 자동으로 제외합니다.
 
 ## 3. 썸네일 자동 연결
 
 - `assets/img/` 에 이미지(png, jpg, gif, webp)를 **업로드만** 하면 됩니다.
-- 썸네일이 아직 예시 이미지인 논문에 자동으로 연결하는 PR이 만들어집니다.
+- 썸네일이 아직 예시 이미지인 논문에 **자동으로 연결되어 바로 반영**됩니다.
+- OneDrive `homepage-images` 폴더에 넣고 Claude에게 어느 논문용인지 알려 줘도 됩니다.
 - 짝을 찾는 방법: 파일 이름의 단어가 논문 제목 단어의 앞부분과 맞으면 연결합니다 (예: `cor_sel.png` → **Cor**respondence **Sel**ection). 이름이 안 맞아도 남은 논문과 이미지가 각각 하나뿐이면 둘을 연결합니다.
-- PR에서 짝이 맞는지 확인하고 Merge. 틀렸으면 `image:` 줄을 고치면 됩니다.
+- 짝이 틀렸으면 `publications.yml`의 `image:` 줄을 고치면 됩니다.
 
 ## 4. CV 자동 빌드
 
@@ -85,14 +86,13 @@ cv/                          CV LaTeX 원본
 scripts/scholar_sync.py      새 논문 감지 스크립트 (ORCID)
 scripts/thumb_sync.py        썸네일 연결 스크립트
 .github/workflows/           자동화 설정
-  scholar-sync.yml           매주 ORCID 확인 → PR
-  thumb-sync.yml             이미지 업로드 시 → PR
+  scholar-sync.yml           매일 ORCID 확인 → 바로 반영
+  thumb-sync.yml             이미지 업로드 시 → 바로 반영
   cv-build.yml               cv/ 변경 시 → PDF 빌드
 ```
 
 ## 6. 문제가 생겼을 때
 
-- **사이트가 안 바뀜**: PR을 Merge했는지 확인 → Actions 탭에서 *pages build and deployment* 가 초록색인지 확인 → 브라우저 새로고침(캐시).
+- **사이트가 안 바뀜**: Actions 탭에서 *pages build and deployment* 가 초록색인지 확인 → 브라우저 새로고침(캐시).
 - **Actions가 빨간색**: 해당 실행을 눌러 오류 메시지 확인. ORCID 서버 일시 장애라면 다음 주에 자동으로 다시 시도합니다.
-- **자동화가 PR을 못 만듦**: Settings → Actions → General → *Allow GitHub Actions to create and approve pull requests* 가 켜져 있어야 합니다.
 - **자동화를 끄고 싶음**: Actions 탭에서 해당 workflow 선택 → 오른쪽 위 `···` → *Disable workflow*.

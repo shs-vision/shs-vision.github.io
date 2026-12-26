@@ -7,7 +7,7 @@ on:
 
 permissions:
   contents: write
-  pull-requests: write
+  actions: write   # to start the CV build after a CV change
 
 concurrency:
   group: pub-sync
@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-python@v5
         with:
@@ -33,23 +35,21 @@ jobs:
           OWNER_NAME: Hyunsoo Shin
         run: python scripts/scholar_sync.py
 
-      - name: Read PR summary
-        id: summary
+      - name: Publish changes to the site
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -f .scholar_sync_summary.md ]; then echo "exists=true" >> "$GITHUB_OUTPUT"; fi
+          [ -f .scholar_sync_summary.md ] || { echo "No new papers."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _data/publications.yml _data/scholar_seen.yml index.md cv/cv.tex
+          git commit -F - <<MSG
+          Add new publications from ORCID
 
-      - name: Open or update Pull Request
-        if: steps.summary.outputs.exists == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          branch: pub-sync
-          delete-branch: true
-          add-paths: |
-            _data/publications.yml
-            index.md
-            cv/cv.tex
-            _data/scholar_seen.yml
-          commit-message: "Add new publications from ORCID"
-          title: "New publications from ORCID"
-          body-path: .scholar_sync_summary.md
-          labels: pub-sync
+          $(cat .scholar_sync_summary.md)
+          MSG
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # pushes made by this workflow don't start other workflows, so start the CV build directly
+          if git diff --name-only HEAD~1 HEAD | grep -q '^cv/'; then gh workflow run cv-build.yml --ref main; fi
+          cat .scholar_sync_summary.md >> "$GITHUB_STEP_SUMMARY"
