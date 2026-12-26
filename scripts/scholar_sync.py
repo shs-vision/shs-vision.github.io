@@ -271,13 +271,27 @@ MONTHS = ["Jan.", "Feb.", "Mar.", "Apr.", "May", "Jun.", "Jul.", "Aug.", "Sep.",
 
 
 def news_line(p) -> str:
-    try:
-        when = f"{MONTHS[int(p.get('month')) - 1]} {p['year']}"
-    except (TypeError, ValueError, IndexError):
-        when = str(p.get("year") or "")
+    # Dated by the month the paper was found (close to acceptance), not the journal issue date,
+    # which is often months later. Wording matches the hand-written news items.
+    import datetime
+    today = datetime.date.today()
+    when = f"{MONTHS[today.month - 1]} {today.year}"
     link = p.get("link") or p.get("detail") or ""
     venue = f"[{p['venue']}]({link})" if p.get("venue") and link else (p.get("venue") or "a journal")
-    return f'- **[{when}]** Our paper "{p["title"]}" has been published in {venue}.\n'
+    return f'- **[{when}]** Our paper on {topic_keyword(p["title"])} has been accepted to {venue}.\n'
+
+
+def topic_keyword(title: str) -> str:
+    """Short topic for news: the title up to "for"/"via"/":"/"using", without leading filler words.
+    e.g. "Efficient Hand-Eye Calibration via ..." -> "hand-eye calibration"."""
+    t = re.split(r"\s+(?:for|via|using|with|by)\s+|:\s*", title.strip(), maxsplit=1, flags=re.I)[0]
+    t = re.sub(r"^(?:(?:design|development|study) of\s+)?(?:(?:a|an|the)\s+)?(?:(?:efficient|novel|new|robust)\s+)*",
+               "", t, flags=re.I)
+
+    def word(w):  # keep acronyms (VLM, 6DoF, 3D); lowercase the rest
+        return "-".join(x if (x[1:] != x[1:].lower() or any(c.isdigit() for c in x)) else x.lower()
+                        for x in w.split("-"))
+    return " ".join(word(w) for w in t.split()) or title
 
 
 CV = ROOT / "cv" / "cv.tex"
@@ -421,8 +435,8 @@ def main():
         "- Check the author list.",
         "- Check the venue badge (`conference_short`); unknown venues are set to `TODO`.",
         "- Add a thumbnail under `assets/img/` and update `image:`; add a `.bib` file if wanted.",
-        *(["- News lines were added to `index.md` using the publication month; change it to the "
-           "acceptance month and edit the wording if you like."] if news_added else []),
+        *(["- News lines were added to `index.md` with a short topic and the month it was found; "
+           "adjust the topic or change the month to the acceptance month if needed."] if news_added else []),
         *(["- The papers were also added to `cv/cv.tex` (International/Domestic Journal by venue); "
            "check the section and details. The CV PDF is rebuilt automatically after merging."] if cv_added else []),
         "- To skip a paper, delete its entry from `publications.yml` in this PR but keep it in "
